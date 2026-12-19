@@ -34,6 +34,10 @@
       --study-bg: #ede9fe;
       --study-text: #5b21b6;
 
+      --applying: #e11d48;
+      --applying-bg: #ffe4e6;
+      --applying-text: #9f1239;
+
       --danger: #ef4444;
       --danger-bg: #fee2e2;
     }
@@ -209,7 +213,7 @@
       transform: scale(0.97);
     }
 
-    /* 4 Category Buttons */
+    /* Category Buttons */
     .category-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -231,6 +235,11 @@
       gap: 8px;
       box-shadow: var(--shadow);
       transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .cat-btn:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      min-height: 92px;
     }
 
     .cat-btn:active {
@@ -394,7 +403,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 4 Equal Category Totals */
+    /* Category Totals */
     .totals-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -409,6 +418,10 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+    }
+
+    .total-cat-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
 
     .total-cat-head {
@@ -455,10 +468,10 @@
 
     .bar-row {
       display: grid;
-      grid-template-columns: 92px 1fr 62px;
+      grid-template-columns: 118px 1fr 58px;
       align-items: center;
       gap: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .bar-label {
@@ -564,6 +577,13 @@
       flex-wrap: wrap;
     }
 
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
     .primary-btn {
       border: none;
       background: #111827;
@@ -580,6 +600,25 @@
     }
 
     .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .danger-outline-btn {
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: var(--danger);
+      border-radius: 12px;
+      min-height: 42px;
+      padding: 0 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .danger-outline-btn:active {
       transform: scale(0.98);
     }
 
@@ -768,6 +807,10 @@
       color: var(--text);
     }
 
+    .cat-pick-btn:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
     .form-error {
       color: var(--danger);
       font-size: 0.84rem;
@@ -801,6 +844,50 @@
       border: none;
       background: #111827;
       color: #ffffff;
+    }
+
+    .btn-danger {
+      border: none;
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .clear-choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clear-choice-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .clear-choice-btn strong {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .clear-choice-btn span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .clear-choice-btn.danger-choice {
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    .clear-choice-btn.danger-choice strong {
+      color: var(--danger);
     }
 
     .settings-divider {
@@ -850,7 +937,7 @@
     <!-- Active Timer -->
     <section class="card timer-banner idle" id="timerBanner" aria-live="polite"></section>
 
-    <!-- Four Large Category Buttons -->
+    <!-- Category Buttons -->
     <section class="category-grid" id="categoryGrid" aria-label="Start a timer"></section>
 
     <!-- Daily & Weekly Dashboard -->
@@ -894,12 +981,13 @@
     <section class="card" aria-label="Session History">
       <div class="history-controls">
         <h2 class="section-title">Session History</h2>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div class="history-actions">
           <div class="segmented">
             <button type="button" id="histFilterPeriodBtn" class="active">This View</button>
             <button type="button" id="histFilterAllBtn">All</button>
           </div>
           <button type="button" class="primary-btn" id="addSessionBtn">+ Add</button>
+          <button type="button" class="danger-outline-btn" id="openClearModalBtn">🗑️ Clear</button>
         </div>
       </div>
 
@@ -957,6 +1045,36 @@
     </div>
   </div>
 
+  <!-- Clear History Modal -->
+  <div class="modal-backdrop" id="clearModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Clear History</h2>
+        <button type="button" class="small-btn" id="closeClearModalBtn">✕</button>
+      </div>
+
+      <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 14px;">
+        Choose what you want to delete. This cannot be undone.
+      </p>
+
+      <div class="clear-choice-list">
+        <button type="button" class="clear-choice-btn" id="clearPeriodBtn">
+          <strong id="clearPeriodTitle">Clear This Day</strong>
+          <span id="clearPeriodDesc">Remove tracked hours and sessions only for the currently selected view.</span>
+        </button>
+
+        <button type="button" class="clear-choice-btn danger-choice" id="clearAllBtn">
+          <strong>Clear All History (Reset Everything)</strong>
+          <span>Delete all saved sessions, stop any running timer, and reset all hours to 0h 0m.</span>
+        </button>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="cancelClearBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModalBackdrop" role="dialog" aria-modal="true">
     <div class="modal">
@@ -988,6 +1106,14 @@
           <button type="button" class="small-btn" id="importDataBtn">Import JSON</button>
           <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
         </div>
+      </div>
+
+      <div class="settings-divider">
+        <div style="font-size:0.86rem;font-weight:700;margin-bottom:8px;color:var(--danger);">Delete History</div>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 10px;">
+          Want to clear your tracked hours and start fresh?
+        </p>
+        <button type="button" class="small-btn danger" id="settingsClearAllBtn">Clear All History &amp; Hours</button>
       </div>
 
       <div class="modal-footer">
@@ -1039,12 +1165,27 @@
           color: '#8b5cf6',
           bg: '#ede9fe',
           text: '#5b21b6'
+        },
+        {
+          id: 'applying',
+          name: 'Applying to Work',
+          desc: 'Job applications, CV & interviews',
+          icon: '🎯',
+          color: '#e11d48',
+          bg: '#ffe4e6',
+          text: '#9f1239'
         }
       ];
 
       const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
       const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function createEmptySums() {
+        const obj = { total: 0 };
+        for (const c of CATEGORIES) obj[c.id] = 0;
+        return obj;
+      }
 
       // App State
       let state = {
@@ -1134,7 +1275,6 @@
           if (diff === 0) break;
           guess += diff;
         }
-        // Handle rare DST spring-forward midnight jump (when 00:00 jumps directly to 01:00)
         const check = getCairoParts(guess);
         if (hh === 0 && mm === 0 && check.dateKey !== dateKey) {
           guess += 3600 * 1000;
@@ -1166,7 +1306,6 @@
         return days;
       }
 
-      // Split any [startMs, endMs] interval cleanly across Cairo calendar midnight boundaries
       function splitSessionByCairoDay(session) {
         const slices = [];
         let cur = session.startMs;
@@ -1281,7 +1420,6 @@
         const now = Date.now();
         if (state.activeTimer) {
           if (state.activeTimer.category === categoryId) {
-            // Tapping active category leaves its timer running
             showToast(`${CAT_MAP[categoryId].name} timer is already running`);
             return;
           }
@@ -1311,6 +1449,66 @@
         } else {
           showToast('Timer stopped (under 1s, not saved)');
         }
+      }
+
+      // ---------------- Clear History Actions ----------------
+      function getCurrentPeriodRangeMs() {
+        const keys = getCurrentPeriodDateKeys();
+        const firstKey = keys[0];
+        const afterLastKey = addDaysToDateKey(keys[keys.length - 1], 1);
+        return {
+          startMs: cairoLocalToUtcMs(firstKey, 0, 0, 0),
+          endMs: cairoLocalToUtcMs(afterLastKey, 0, 0, 0),
+          keys
+        };
+      }
+
+      function clearCurrentPeriodHistory() {
+        const range = getCurrentPeriodRangeMs();
+        const updatedSessions = [];
+
+        for (const s of state.sessions) {
+          if (s.endMs <= range.startMs || s.startMs >= range.endMs) {
+            updatedSessions.push(s);
+            continue;
+          }
+          if (s.startMs < range.startMs && range.startMs - s.startMs >= 1000) {
+            updatedSessions.push({
+              id: generateId(),
+              category: s.category,
+              startMs: s.startMs,
+              endMs: range.startMs
+            });
+          }
+          if (s.endMs > range.endMs && s.endMs - range.endMs >= 1000) {
+            updatedSessions.push({
+              id: generateId(),
+              category: s.category,
+              startMs: range.endMs,
+              endMs: s.endMs
+            });
+          }
+        }
+
+        state.sessions = updatedSessions;
+
+        // If an active timer is running inside this period, clear/stop it so totals reset cleanly
+        if (state.activeTimer) {
+          const now = Date.now();
+          if (state.activeTimer.startMs < range.endMs && now > range.startMs) {
+            state.activeTimer = null;
+          }
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function clearAllHistory() {
+        state.sessions = [];
+        state.activeTimer = null;
+        saveState();
+        renderAll();
       }
 
       // ---------------- Rendering ----------------
@@ -1395,15 +1593,17 @@
       function computeAggregates() {
         const nowMs = Date.now();
         const allSessions = getAllSessionsIncludingRunning(nowMs);
-        const byDate = {}; // dateKey -> { happy, daily, work, study, total }
+        const byDate = {};
 
         for (const s of allSessions) {
           const slices = splitSessionByCairoDay(s);
           for (const sl of slices) {
             if (!byDate[sl.dateKey]) {
-              byDate[sl.dateKey] = { happy: 0, daily: 0, work: 0, study: 0, total: 0 };
+              byDate[sl.dateKey] = createEmptySums();
             }
-            byDate[sl.dateKey][sl.category] += sl.durationMs;
+            if (byDate[sl.dateKey][sl.category] !== undefined) {
+              byDate[sl.dateKey][sl.category] += sl.durationMs;
+            }
             byDate[sl.dateKey].total += sl.durationMs;
           }
         }
@@ -1422,7 +1622,6 @@
         const byDate = computeAggregates();
         const todayKey = getCairoParts(Date.now()).dateKey;
 
-        // Toggle buttons
         const viewDayBtn = document.getElementById('viewDayBtn');
         const viewWeekBtn = document.getElementById('viewWeekBtn');
         viewDayBtn.classList.toggle('active', ui.viewMode === 'day');
@@ -1466,21 +1665,18 @@
           weekBreakdown.style.display = 'flex';
         }
 
-        // Sum totals across targetKeys
-        const sums = { happy: 0, daily: 0, work: 0, study: 0, total: 0 };
+        const sums = createEmptySums();
         for (const k of targetKeys) {
           const d = byDate[k];
           if (!d) continue;
-          sums.happy += d.happy;
-          sums.daily += d.daily;
-          sums.work += d.work;
-          sums.study += d.study;
+          for (const cat of CATEGORIES) {
+            sums[cat.id] += d[cat.id];
+          }
           sums.total += d.total;
         }
 
         document.getElementById('totalValue').textContent = formatHoursMinutes(sums.total);
 
-        // 4 Equal Category Cards
         const totalsGrid = document.getElementById('totalsGrid');
         totalsGrid.innerHTML = '';
         for (const cat of CATEGORIES) {
@@ -1499,7 +1695,6 @@
           totalsGrid.appendChild(card);
         }
 
-        // Bar Chart (always shows all 4 categories)
         const maxCatMs = Math.max(...CATEGORIES.map(c => sums[c.id]), 0);
         const barChart = document.getElementById('barChart');
         barChart.innerHTML = '';
@@ -1518,14 +1713,13 @@
           barChart.appendChild(row);
         }
 
-        // Weekly Day-by-Day Breakdown
         if (ui.viewMode === 'week') {
           const list = document.getElementById('weekDaysList');
           list.innerHTML = '';
           const maxDayMs = Math.max(...targetKeys.map(k => (byDate[k] ? byDate[k].total : 0)), 1);
 
           for (const k of targetKeys) {
-            const d = byDate[k] || { happy: 0, daily: 0, work: 0, study: 0, total: 0 };
+            const d = byDate[k] || createEmptySums();
             const rowBtn = document.createElement('button');
             rowBtn.type = 'button';
             rowBtn.className = 'day-row' + (k === todayKey ? ' is-today' : '');
@@ -1554,7 +1748,6 @@
             `;
 
             rowBtn.addEventListener('click', () => {
-              // Jump to day view for this clicked day
               const todayUtc = Date.UTC(...todayKey.split('-').map((v, i) => (i === 1 ? Number(v) - 1 : Number(v))));
               const clickedUtc = Date.UTC(...k.split('-').map((v, i) => (i === 1 ? Number(v) - 1 : Number(v))));
               ui.dayOffset = Math.round((clickedUtc - todayUtc) / 86400000);
@@ -1747,6 +1940,28 @@
         document.getElementById('sessionModalBackdrop').classList.remove('open');
       }
 
+      // ---------------- Clear Modal ----------------
+      const clearModalBackdrop = document.getElementById('clearModalBackdrop');
+
+      function openClearModal() {
+        const periodTitle = document.getElementById('clearPeriodTitle');
+        const periodDesc = document.getElementById('clearPeriodDesc');
+        if (ui.viewMode === 'day') {
+          const label = ui.dayOffset === 0 ? 'Today' : ui.dayOffset === -1 ? 'Yesterday' : 'This Selected Day';
+          periodTitle.textContent = `Clear ${label}`;
+          periodDesc.textContent = `Delete tracked hours and sessions only for ${label.toLowerCase()}.`;
+        } else {
+          const label = ui.weekOffset === 0 ? 'This Week' : 'This Selected Week';
+          periodTitle.textContent = `Clear ${label}`;
+          periodDesc.textContent = `Delete tracked hours and sessions only for ${label.toLowerCase()}.`;
+        }
+        clearModalBackdrop.classList.add('open');
+      }
+
+      function closeClearModal() {
+        clearModalBackdrop.classList.remove('open');
+      }
+
       // ---------------- Event Wiring ----------------
       document.getElementById('viewDayBtn').addEventListener('click', () => {
         ui.viewMode = 'day';
@@ -1800,6 +2015,26 @@
       document.getElementById('showMoreBtn').addEventListener('click', () => {
         ui.historyLimit += 25;
         renderHistory();
+      });
+
+      // Clear History Modal events
+      document.getElementById('openClearModalBtn').addEventListener('click', openClearModal);
+      document.getElementById('closeClearModalBtn').addEventListener('click', closeClearModal);
+      document.getElementById('cancelClearBtn').addEventListener('click', closeClearModal);
+
+      document.getElementById('clearPeriodBtn').addEventListener('click', () => {
+        const title = document.getElementById('clearPeriodTitle').textContent;
+        if (!confirm(`${title}? Any sessions in this view will be permanently deleted.`)) return;
+        clearCurrentPeriodHistory();
+        closeClearModal();
+        showToast('Selected period cleared');
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        if (!confirm('Delete ALL saved sessions and reset all tracked hours to 0h 0m?')) return;
+        clearAllHistory();
+        closeClearModal();
+        showToast('All history cleared');
       });
 
       // Session Modal events
@@ -1870,6 +2105,13 @@
         renderDashboard();
         renderHistory();
         showToast('Week start day updated');
+      });
+
+      document.getElementById('settingsClearAllBtn').addEventListener('click', () => {
+        if (!confirm('Delete ALL saved sessions and reset all tracked hours to 0h 0m?')) return;
+        clearAllHistory();
+        settingsBackdrop.classList.remove('open');
+        showToast('All history cleared');
       });
 
       // Export / Import JSON backup
